@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>{{ bank_name }} · Banking dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Bank home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8m4-8v8m6-8v8m4-8v8M3.5 20h17M2 22h20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>{{ bank_name }}</strong><small>Banking, made clearer</small></span>
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-link" href="#accounts"><span class="nav-icon">▤</span>Accounts<span class="nav-count">{{ summary.account_count }}</span></a>
+        <a class="nav-link" href="#activity"><span class="nav-icon">↔</span>Transactions</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-spark">✳</span>
+          <strong>Your money, in focus.</strong>
+          <p>A simple, clear view of every account.</p>
+        </div>
+        <button class="profile-button" type="button" data-open-dialog="settingsDialog">
+          <span class="avatar">GB</span>
+          <span class="profile-copy"><strong>Bank settings</strong><small>Manage your workspace</small></span>
+          <span class="profile-more">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Overview</strong></div>
+        <div class="topbar-right">
+          <span class="secure-pill"><span></span> Local demo</span>
+          <span class="topbar-date" id="currentDate"></span>
+          <span class="avatar avatar-small">GB</span>
+        </div>
+      </header>
+
+      <section class="page-intro">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR BANK AT A GLANCE</div>
+          <h1>Good morning<span class="title-period">.</span></h1>
+          <p class="page-subtitle">A little clarity goes a long way. Here's your overview.</p>
+        </div>
+        <div class="intro-actions">
+          <button class="button button-secondary" type="button" data-open-dialog="transferDialog">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7h13m0 0-4-4m4 4-4 4M17 17H4m0 0 4 4m-4-4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Transfer
+          </button>
+          <button class="button button-primary" type="button" data-open-dialog="createDialog">
+            <span class="plus">+</span> New account
+          </button>
+        </div>
+      </section>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}"><span class="flash-icon">{% if category == 'success' %}✓{% elif category == 'error' %}!{% else %}i{% endif %}</span>{{ message }}<button type="button" aria-label="Dismiss message" onclick="this.parentElement.remove()">×</button></div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <section class="stats-grid" aria-label="Account summary">
+        <article class="stat-card stat-card-primary">
+          <div class="stat-top"><span class="stat-label">Total balance</span><span class="stat-icon stat-icon-light">↗</span></div>
+          <div class="stat-value">{{ summary.total_balance|money }}</div>
+          <div class="stat-foot"><span class="stat-dot light-dot"></span>Across all your accounts</div>
+          <div class="balance-decoration decoration-one"></div><div class="balance-decoration decoration-two"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Total accounts</span><span class="stat-icon">▤</span></div>
+          <div class="stat-value">{{ summary.account_count }}</div>
+          <div class="stat-foot"><span class="stat-dot green-dot"></span>Your accounts in one place</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Savings accounts</span><span class="stat-icon savings-icon">⌂</span></div>
+          <div class="stat-value">{{ summary.savings_count }}</div>
+          <div class="stat-foot">Building a little more, every day</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Current accounts</span><span class="stat-icon current-icon">↗</span></div>
+          <div class="stat-value">{{ summary.current_count }}</div>
+          <div class="stat-foot">Ready when you need them</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="accounts-panel panel" id="accounts">
+          <div class="panel-heading">
+            <div><div class="section-kicker">YOUR MONEY</div><h2>Accounts <span class="heading-count">{{ summary.account_count }}</span></h2></div>
+            <div class="account-tools">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <input id="accountSearch" type="search" placeholder="Find an account" aria-label="Search accounts">
+              </label>
+              <button class="icon-button" type="button" data-open-dialog="createDialog" aria-label="Create account">+</button>
+            </div>
+          </div>
+
+          <div class="account-list" id="accountList">
+            {% for account in accounts %}
+              <article class="account-row" data-search="{{ account.holder_name|lower }} {{ account.account_number|lower }} {{ account.account_type }}">
+                <div class="account-symbol {{ 'symbol-savings' if account.account_type == 'savings' else 'symbol-current' }}">
+                  {% if account.account_type == 'savings' %}
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10 12 4l9 6M5 11v8m4-8v8m6-8v8m4-8v8M3 21h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18m-13 5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  {% endif %}
+                </div>
+                <div class="account-person">
+                  <strong>{{ account.holder_name }}</strong>
+                  <span>{{ account.account_number }} <i></i> {{ account.account_type|titlecase }}</span>
+                </div>
+                <div class="account-details">
+                  {% if account.account_type == 'savings' %}
+                    <span>{{ account.interest_rate|round(2) }}% interest</span>
+                    <small>Min. {{ account.minimum_balance_cents|money }}</small>
+                  {% else %}
+                    <span>Current account</span>
+                    <small>Overdraft {{ account.overdraft_limit_cents|money }}</small>
+                  {% endif %}
+                </div>
+                <div class="account-balance"><strong>{{ account.balance_cents|money }}</strong><span>Available balance</span></div>
+                <div class="account-actions">
+                  <button class="row-action" type="button" data-account="{{ account.account_number }}" data-action="deposit" title="Deposit" aria-label="Deposit to {{ account.holder_name }}">↓</button>
+                  <button class="row-action" type="button" data-account="{{ account.account_number }}" data-action="withdraw" title="Withdraw" aria-label="Withdraw from {{ account.holder_name }}">↑</button>
+                  <form method="post" action="{{ url_for('calculate_interest', account_number=account.account_number) }}">
+                    <button class="row-action" type="submit" title="Calculate interest" aria-label="Calculate interest for {{ account.holder_name }}">%</button>
+                  </form>
+                </div>
+              </article>
+            {% else %}
+              <div class="empty-state">
+                <span class="empty-icon">＋</span>
+                <h3>Your first account starts here</h3>
+                <p>Create a savings or current account to see everything in one place.</p>
+                <button class="button button-primary" type="button" data-open-dialog="createDialog">Create an account</button>
+              </div>
+            {% endfor %}
+            <div class="no-results" id="noResults" hidden>No accounts match your search.</div>
+          </div>
+          {% if accounts %}<div class="panel-footer"><span>Showing {{ accounts|length }} account{{ '' if accounts|length == 1 else 's' }}</span><span class="footer-live"><i></i> Up to date</span></div>{% endif %}
+        </div>
+
+        <aside class="activity-panel panel" id="activity">
+          <div class="panel-heading activity-heading">
+            <div><div class="section-kicker">THE LATEST</div><h2>Activity</h2></div>
+            <span class="activity-live"><i></i> Live</span>
+          </div>
+          {% if transactions %}
+            <div class="activity-list">
+              {% for transaction in transactions %}
+                <article class="activity-row">
+                  <span class="activity-icon {{ 'activity-in' if transaction.kind == 'deposit' or transaction.to_account else 'activity-out' }}">
+                    {% if transaction.kind == 'deposit' %}↓{% elif transaction.kind == 'withdrawal' %}↑{% else %}↔{% endif %}
+                  </span>
+                  <div class="activity-copy">
+                    <strong>{{ transaction.kind|titlecase }}</strong>
+                    <span>
+                      {% if transaction.kind == 'deposit' %}{{ transaction.receiver_name or transaction.to_account }}
+                      {% elif transaction.kind == 'withdrawal' %}{{ transaction.sender_name or transaction.from_account }}
+                      {% else %}{{ transaction.sender_name or transaction.from_account }} → {{ transaction.receiver_name or transaction.to_account }}{% endif %}
+                    </span>
+                  </div>
+                  <div class="activity-amount {{ 'amount-positive' if transaction.kind == 'deposit' or transaction.to_account else '' }}">
+                    {{ '+' if transaction.kind == 'deposit' or transaction.to_account else '−' }}{{ transaction.amount_cents|money }}
+                    <small>{{ transaction.created_at }}</small>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="activity-empty"><span>↔</span><strong>Nothing to see just yet</strong><p>Your deposits, withdrawals and transfers will show up here.</p></div>
+          {% endif %}
+          <div class="activity-note"><span>✦</span><p>Every transaction, thoughtfully in one place.</p></div>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>Made for a clearer view of your money.</span><span>{{ bank_name }} <i>·</i> Local demo</span></footer>
+    </main>
+  </div>
+
+  <dialog class="modal" id="createDialog">
+    <form method="post" action="{{ url_for('create_account') }}" id="createForm">
+      <div class="modal-heading"><div><span class="modal-kicker">LET'S GET STARTED</span><h2>Create an account</h2><p>A good place to give your money a home.</p></div><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="field field-wide">Account holder name<input name="holder_name" maxlength="100" placeholder="e.g. Alex Morgan" required></label>
+        <label class="field field-wide">Account number<input name="account_number" maxlength="40" placeholder="e.g. BB-10428" required></label>
+        <label class="field field-wide">Account type<select name="account_type" id="accountType" required><option value="savings">Savings account</option><option value="current">Current account</option></select></label>
+        <label class="field field-wide">Initial balance <span class="field-hint">Rs.</span><input name="balance" type="number" step="0.01" min="0" placeholder="0.00" required></label>
+        <div class="conditional-fields" id="savingsFields">
+          <label class="field">Interest rate (%)<input name="interest_rate" type="number" min="0" step="0.01" value="4" required></label>
+          <label class="field">Minimum balance <span class="field-hint">Rs.</span><input name="minimum_balance" type="number" min="0" step="0.01" value="500" required></label>
+        </div>
+        <div class="conditional-fields" id="currentFields" hidden>
+          <label class="field field-wide">Overdraft limit <span class="field-hint">Rs.</span><input name="overdraft_limit" type="number" min="0" step="0.01" value="1000" disabled required></label>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Create account <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-compact" id="transactionDialog">
+    <form method="post" id="transactionForm">
+      <div class="modal-heading"><div><span class="modal-kicker" id="transactionKicker">ACCOUNT ACTION</span><h2 id="transactionTitle">Make a deposit</h2><p id="transactionDescription">Choose an amount to get started.</p></div><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <label class="field">Amount <span class="field-hint">Rs.</span><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit" id="transactionSubmit">Continue <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-compact" id="transferDialog">
+    <form method="post" action="{{ url_for('transfer') }}">
+      <div class="modal-heading"><div><span class="modal-kicker">MOVE MONEY</span><h2>Make a transfer</h2><p>A little money, on its way.</p></div><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+      {% if accounts|length < 2 %}<div class="inline-notice">You'll need at least two accounts to make a transfer.</div>{% endif %}
+      <label class="field">From account<select name="from_account" required {% if accounts|length < 2 %}disabled{% endif %}><option value="">Choose an account</option>{% for account in accounts %}<option value="{{ account.account_number }}">{{ account.holder_name }} · {{ account.account_number }}</option>{% endfor %}</select></label>
+      <label class="field">To account<select name="to_account" required {% if accounts|length < 2 %}disabled{% endif %}><option value="">Choose an account</option>{% for account in accounts %}<option value="{{ account.account_number }}">{{ account.holder_name }} · {{ account.account_number }}</option>{% endfor %}</select></label>
+      <label class="field">Amount <span class="field-hint">Rs.</span><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required {% if accounts|length < 2 %}disabled{% endif %}></label>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit" {% if accounts|length < 2 %}disabled{% endif %}>Review transfer <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-compact" id="settingsDialog">
+    <form method="post" action="{{ url_for('change_bank_name') }}">
+      <div class="modal-heading"><div><span class="modal-kicker">YOUR WORKSPACE</span><h2>Bank settings</h2><p>Make this banking space your own.</p></div><button class="modal-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <label class="field">Bank name<input name="bank_name" value="{{ bank_name }}" maxlength="80" required></label>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save changes <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
